@@ -1,0 +1,17 @@
+# Normalize text files in the repository
+* text=auto eol=lf
+
+# Keep Windows command scripts compatible with Windows
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Treat binary files as binary
+*.ico binary
+*.jar binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

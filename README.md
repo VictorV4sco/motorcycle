@@ -93,4 +93,4 @@ The architecture, data model, API endpoints, and user interface are still under 
 
 ## License
 
-A license has not been defined yet.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
