@@ -13,6 +13,8 @@ import com.motorcycle.entities.Motorcycle;
 import com.motorcycle.mappers.MotorcycleMapper;
 import com.motorcycle.repositories.BrandRepository;
 import com.motorcycle.repositories.MotorcycleRepository;
+import com.motorcycle.services.exceptions.MotorcycleAlreadyExistsException;
+import com.motorcycle.services.exceptions.MotorcycleNotFoundException;
 
 @Service
 public class MotorcycleService {
@@ -34,6 +36,7 @@ public class MotorcycleService {
 	@Transactional
 	public MotorcycleResponseDto create(MotorcycleRequestDto request) {
 		Brand brand = findOrCreateBrand(request.brandName());
+		validateUniqueCatalogIdentity(request, brand, null);
 		Motorcycle motorcycle = new Motorcycle(
 				brand,
 				request.model().trim(),
@@ -69,6 +72,7 @@ public class MotorcycleService {
 	public MotorcycleResponseDto update(Long id, MotorcycleRequestDto request) {
 		Motorcycle motorcycle = findEntityById(id);
 		Brand brand = findOrCreateBrand(request.brandName());
+		validateUniqueCatalogIdentity(request, brand, id);
 		updateEntity(motorcycle, request, brand);
 		return motorcycleMapper.toResponseDto(motorcycleRepository.save(motorcycle));
 	}
@@ -93,6 +97,28 @@ public class MotorcycleService {
 	private void updateEntity(Motorcycle motorcycle, MotorcycleRequestDto request, Brand brand) {
 		motorcycleMapper.updateEntity(request, motorcycle);
 		motorcycle.setBrand(brand);
+	}
+
+	private void validateUniqueCatalogIdentity(
+			MotorcycleRequestDto request,
+			Brand brand,
+			Long motorcycleId
+	) {
+		String model = request.model().trim();
+		String version = request.version().trim();
+		boolean exists = motorcycleId == null
+				? motorcycleRepository.existsByBrandIdAndModelIgnoreCaseAndVersionIgnoreCaseAndModelYear(
+						brand.getId(), model, version, request.modelYear()
+				)
+				: motorcycleRepository.existsByBrandIdAndModelIgnoreCaseAndVersionIgnoreCaseAndModelYearAndIdNot(
+						brand.getId(), model, version, request.modelYear(), motorcycleId
+				);
+
+		if (exists) {
+			throw new MotorcycleAlreadyExistsException(
+					brand.getName(), model, version, request.modelYear()
+			);
+		}
 	}
 
 	private PageResponseDto<MotorcycleResponseDto> toPageResponse(Page<Motorcycle> motorcycles) {

@@ -10,6 +10,21 @@ import com.motorcycle.entities.Motorcycle;
 
 public interface MotorcycleRepository extends JpaRepository<Motorcycle, Long> {
 
+	boolean existsByBrandIdAndModelIgnoreCaseAndVersionIgnoreCaseAndModelYear(
+			Long brandId,
+			String model,
+			String version,
+			Integer modelYear
+	);
+
+	boolean existsByBrandIdAndModelIgnoreCaseAndVersionIgnoreCaseAndModelYearAndIdNot(
+			Long brandId,
+			String model,
+			String version,
+			Integer modelYear,
+			Long id
+	);
+
 	@Query(value = """
 			SELECT m
 			FROM Motorcycle m
